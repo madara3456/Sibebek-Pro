@@ -26,8 +26,8 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Siapkan Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Terima Lisensi Android SDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
       - name: Kumpulkan File Web ke Folder www
         run: |
@@ -40,9 +40,10 @@ jobs:
       - name: Pasang Capacitor & Proyek Android
         run: |
           npm init -y
-          npm install @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/android@^6.0.0
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "SiBebek Pro" "com.mfann.sibebekpro" --web-dir www
           npx cap add android
+          npx cap sync android
 
       - name: Rakitan File Installer APK
         run: |
@@ -56,4 +57,4 @@ jobs:
           name: SiBebekPro-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
-          
+       
