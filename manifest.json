@@ -1,0 +1,20 @@
+{
+  "name": "SiBebek Pro — Manajemen Peternakan Bebek & Entok",
+  "short_name": "SiBebek Pro",
+  "description": "Aplikasi manajemen peternakan bebek dan entok terpadu: populasi, FCR mingguan, pakan harian, gudang, racikan, dan buku kas.",
+  "start_url": "/Sibebek-Pro/",
+  "scope": "/Sibebek-Pro/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#052e25",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
