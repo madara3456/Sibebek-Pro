@@ -6091,35 +6091,132 @@
       e.preventDefault();
       e.stopImmediatePropagation();
       try {
-        const ok = await writeBackupToPhone();
-        if (ok) {
-          localStorage.setItem(LINK_STATE_KEY, '1');
-          updateLinkedBadgeUI();
-          alert('Berhasil! Data otomatis tersimpan ke:\nPenyimpanan Internal / Documents / SiBebekPro / sibebek-pro-backup.json');
-        } else {
-          alert('Izin penyimpanan ditolak. Aktifkan izin File & Media untuk SiBebek Pro di Pengaturan HP.');
+<script>
+(function initCapacitorStorageBridge() {
+  const LINK_STATE_KEY = 'sibebek_apk_linked_file_v1';
+  const TARGET_PATH = 'SiBebekPro/sibebek-pro-backup.json';
+
+  function isNative() {
+    return !!(window.Capacitor && (
+      (typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+      window.Capacitor.platform === 'android'
+    ));
+  }
+
+  function getFsPlugin() {
+    if (!window.Capacitor) return null;
+    if (window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
+      return window.Capacitor.Plugins.Filesystem;
+    }
+    return null;
+  }
+
+  function collectAllAppData() {
+    const dump = {
+      app: 'SiBebek Pro',
+      exportedAt: new Date().toISOString(),
+      storage: {}
+    };
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k !== LINK_STATE_KEY) {
+        dump.storage[k] = localStorage.getItem(k);
+      }
+    }
+    return JSON.stringify(dump, null, 2);
+  }
+
+  async function writeBackupToPhone(customFileName) {
+    const fs = getFsPlugin();
+    if (!fs) {
+      throw new Error('Plugin Filesystem belum terpasang di APK ini. Pastikan build-apk.yml sudah memakai @capacitor/filesystem@6.');
+    }
+
+    try {
+      await fs.requestPermissions();
+    } catch (e) {}
+
+    const jsonData = collectAllAppData();
+    const filePath = customFileName ? ('SiBebekPro/' + customFileName) : TARGET_PATH;
+
+    // Coba tulis ke folder Documents HP lebih dulu
+    try {
+      await fs.writeFile({
+        path: filePath,
+        data: jsonData,
+        directory: 'DOCUMENTS',
+        encoding: 'utf8',
+        recursive: true
+      });
+      return 'Documents/' + filePath;
+    } catch (docErr) {
+      // Fallback ke penyimpanan internal aplikasi (Android/data/com.mfann.sibebekpro/files) jika Android 13+ memblokir Documents
+      await fs.writeFile({
+        path: filePath,
+        data: jsonData,
+        directory: 'DATA',
+        encoding: 'utf8',
+        recursive: true
+      });
+      return 'Android/data/com.mfann.sibebekpro/files/' + filePath;
+    }
+  }
+
+  function updateLinkedBadgeUI() {
+    const isLinked = localStorage.getItem(LINK_STATE_KEY) === '1';
+    if (!isLinked) return;
+    document.querySelectorAll('span, div, p, button').forEach((el) => {
+      if (el.children.length === 0) {
+        const txt = (el.textContent || '').trim();
+        if (txt === 'Belum Tertaut') {
+          el.textContent = 'Tertaut di Memori HP';
+          el.style.backgroundColor = '#065f46';
+          el.style.color = '#6ee7b7';
         }
+        if (txt === 'Tautkan File di Memori HP') {
+          el.textContent = 'Perbarui File Tertaut Sekarang';
+        }
+      }
+    });
+  }
+
+  document.addEventListener('click', async function (e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim();
+
+    if (label.includes('Tautkan File di Memori HP') || label.includes('Perbarui File Tertaut Sekarang')) {
+      if (!isNative()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      try {
+        const savedLocation = await writeBackupToPhone();
+        localStorage.setItem(LINK_STATE_KEY, '1');
+        updateLinkedBadgeUI();
+        alert('Berhasil tertaut! File cadangan otomatis tersimpan ke:\n' + savedLocation);
       } catch (err) {
-        alert('Gagal menulis file ke memori HP: ' + (err && err.message ? err.message : err));
+        alert('Gagal menautkan file: ' + (err && err.message ? err.message : JSON.stringify(err)));
       }
     } else if (label.includes('Backup JSON')) {
+      if (!isNative()) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
       try {
         const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
         const fname = 'SiBebekPro-Backup-' + stamp + '.json';
-        const ok = await writeBackupToPhone(fname);
-        if (ok) {
-          alert('Backup JSON tersimpan ke:\nDocuments / SiBebekPro / ' + fname);
-        }
-      } catch (err) {}
+        const savedLocation = await writeBackupToPhone(fname);
+        alert('Backup JSON berhasil disimpan ke:\n' + savedLocation);
+      } catch (err) {
+        alert('Gagal menyimpan Backup JSON: ' + (err && err.message ? err.message : JSON.stringify(err)));
+      }
     }
   }, true);
 
-  // Sinkronisasi otomatis ke file memori HP setiap ada perubahan localStorage
   let saveTimer = null;
   const origSetItem = localStorage.setItem.bind(localStorage);
   localStorage.setItem = function (key, value) {
     origSetItem(key, value);
-    if (key !== LINK_STATE_KEY && localStorage.getItem(LINK_STATE_KEY) === '1') {
+    if (isNative() && key !== LINK_STATE_KEY && localStorage.getItem(LINK_STATE_KEY) === '1') {
       clearTimeout(saveTimer);
       saveTimer = setTimeout(() => {
         writeBackupToPhone().catch(() => {});
