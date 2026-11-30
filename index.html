@@ -6018,6 +6018,120 @@
       initFirebaseConnection(true);
       setTimeout(() => checkAppVersionUpdate(true), 1500);
     });
-  </script>
+  <script>
+(function initCapacitorStorageBridge() {
+  const isNativeAPK = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  if (!isNativeAPK) return;
+
+  const LINK_STATE_KEY = 'sibebek_apk_linked_file_v1';
+  const TARGET_PATH = 'SiBebekPro/sibebek-pro-backup.json';
+
+  function getFsPlugin() {
+    return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+  }
+
+  function collectAllAppData() {
+    const dump = {
+      app: 'SiBebek Pro',
+      exportedAt: new Date().toISOString(),
+      storage: {}
+    };
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k !== LINK_STATE_KEY) {
+        dump.storage[k] = localStorage.getItem(k);
+      }
+    }
+    return JSON.stringify(dump, null, 2);
+  }
+
+  async function writeBackupToPhone(customFileName) {
+    const fs = getFsPlugin();
+    if (!fs) return false;
+    try {
+      const perm = await fs.requestPermissions();
+      if (perm && perm.publicStorage === 'denied') return false;
+    } catch (e) {}
+
+    const filePath = customFileName ? ('SiBebekPro/' + customFileName) : TARGET_PATH;
+    await fs.writeFile({
+      path: filePath,
+      data: collectAllAppData(),
+      directory: 'DOCUMENTS',
+      encoding: 'utf8',
+      recursive: true
+    });
+    return true;
+  }
+
+  function updateLinkedBadgeUI() {
+    const isLinked = localStorage.getItem(LINK_STATE_KEY) === '1';
+    document.querySelectorAll('span, div, p, button').forEach((el) => {
+      if (el.children.length === 0) {
+        const txt = (el.textContent || '').trim();
+        if (isLinked && txt === 'Belum Tertaut') {
+          el.textContent = 'Tertaut (Documents/SiBebekPro)';
+          el.style.backgroundColor = '#065f46';
+          el.style.color = '#6ee7b7';
+        }
+        if (isLinked && txt === 'Tautkan File di Memori HP') {
+          el.textContent = 'Perbarui File Tertaut Sekarang';
+        }
+      }
+    });
+  }
+
+  // Tangkap klik tombol "Tautkan File di Memori HP" & "Backup JSON"
+  document.addEventListener('click', async function (e) {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim();
+
+    if (label.includes('Tautkan File di Memori HP') || label.includes('Perbarui File Tertaut Sekarang')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      try {
+        const ok = await writeBackupToPhone();
+        if (ok) {
+          localStorage.setItem(LINK_STATE_KEY, '1');
+          updateLinkedBadgeUI();
+          alert('Berhasil! Data otomatis tersimpan ke:\nPenyimpanan Internal / Documents / SiBebekPro / sibebek-pro-backup.json');
+        } else {
+          alert('Izin penyimpanan ditolak. Aktifkan izin File & Media untuk SiBebek Pro di Pengaturan HP.');
+        }
+      } catch (err) {
+        alert('Gagal menulis file ke memori HP: ' + (err && err.message ? err.message : err));
+      }
+    } else if (label.includes('Backup JSON')) {
+      try {
+        const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        const fname = 'SiBebekPro-Backup-' + stamp + '.json';
+        const ok = await writeBackupToPhone(fname);
+        if (ok) {
+          alert('Backup JSON tersimpan ke:\nDocuments / SiBebekPro / ' + fname);
+        }
+      } catch (err) {}
+    }
+  }, true);
+
+  // Sinkronisasi otomatis ke file memori HP setiap ada perubahan localStorage
+  let saveTimer = null;
+  const origSetItem = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function (key, value) {
+    origSetItem(key, value);
+    if (key !== LINK_STATE_KEY && localStorage.getItem(LINK_STATE_KEY) === '1') {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        writeBackupToPhone().catch(() => {});
+      }, 1200);
+    }
+  };
+
+  window.addEventListener('load', () => {
+    updateLinkedBadgeUI();
+    setInterval(updateLinkedBadgeUI, 1500);
+  });
+})();
+</script>
 </body>
 </html>
