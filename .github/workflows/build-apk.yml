@@ -37,52 +37,25 @@ jobs:
           [ -f sw.js ] && cp sw.js www/ || true
           [ -f icon.svg ] && cp icon.svg www/ || true
 
-      - name: Pasang Capacitor, Filesystem & Proyek Android
+            - name: Pasang Capacitor & Proyek Android
         run: |
           npm init -y
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 sharp
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 sharp
           npx cap init "SiBebek Pro" "com.mfann.sibebekpro" --web-dir www
           npx cap add android
 
-      - name: Tambah Izin Penyimpanan & Ikon SiBebek Pro ke APK
+      - name: Arahkan APK ke URL GitHub Pages (Update Otomatis)
         run: |
-          MANIFEST="android/app/src/main/AndroidManifest.xml"
-          sed -i 's|<application|<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <application|' "$MANIFEST"
-
-          if [ -f icon.svg ]; then
-            node -e "
-              const sharp = require('sharp');
-              const fs = require('fs');
-              const sizes = [
-                ['mipmap-mdpi', 48],
-                ['mipmap-hdpi', 72],
-                ['mipmap-xhdpi', 96],
-                ['mipmap-xxhdpi', 144],
-                ['mipmap-xxxhdpi', 192]
-              ];
-              Promise.all(sizes.flatMap(([folder, size]) => {
-                const dir = 'android/app/src/main/res/' + folder;
-                fs.mkdirSync(dir, { recursive: true });
-                return [
-                  sharp('icon.svg').resize(size, size).png().toFile(dir + '/ic_launcher.png'),
-                  sharp('icon.svg').resize(size, size).png().toFile(dir + '/ic_launcher_round.png'),
-                  sharp('icon.svg').resize(size, size).png().toFile(dir + '/ic_launcher_foreground.png')
-                ];
-              })).then(() => console.log('Ikon berhasil dibuat'));
-            "
-            rm -rf android/app/src/main/res/mipmap-anydpi-v26
-          fi
-          npx cap sync android
-
-      - name: Rakitan File Installer APK
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
-
-      - name: Unggah Hasil SiBebekPro.apk
-        uses: actions/upload-artifact@v4
-        with:
-          name: SiBebekPro-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 30
+          node -e "
+            const fs = require('fs');
+            const cfg = {
+              appId: 'com.mfann.sibebekpro',
+              appName: 'SiBebek Pro',
+              webDir: 'www',
+              server: {
+                url: 'https://madara3456.github.io/Sibebek-Pro/',
+                cleartext: false
+              }
+            };
+            fs.writeFileSync('capacitor.config.json', JSON.stringify(cfg, null, 2));
+          "
