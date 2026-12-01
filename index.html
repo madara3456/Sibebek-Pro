@@ -4771,58 +4771,7 @@
       renderAll();
       showToast(`Bahan keluar ${feed.name} (${formatNumber(qty, 1)} kg) tercatat • Aset gudang berkurang ${formatCurrency(assetReductionValue)}.`, 'success');
     }
-
-    function handleSaveStockOut(e) {
-      e.preventDefault();
-      const fid = document.getElementById('stockout-feed-id').value;
-      const feed = appState.feeds.find(f => f.id === fid);
-      if (!feed) return;
-
-      const qty = Number(document.getElementById('stockout-qty').value) || 0;
-      const destination = document.getElementById('stockout-destination').value;
-      const notes = document.getElementById('stockout-notes').value.trim();
-
-      if (qty <= 0 || (Number(feed.stockKg) || 0) + 0.001 < qty) {
-        showToast('Berat keluar tidak valid atau melebihi stok tersedia.', 'error');
-        return;
-      }
-
-      const isSale = destination === 'Penjualan Bahan Pakan';
-      const unitPrice = isSale ? (Number(document.getElementById('stockout-sell-price').value) || 0) : (Number(feed.pricePerKg) || 0);
-      const totalValue = Math.round(qty * unitPrice);
-
-      feed.stockKg = Math.max(0, Number(((Number(feed.stockKg) || 0) - qty).toFixed(2)));
-
-      const stamp = getRealtimeStamp();
-      appState.stockOuts.unshift({
-        id: 'so_' + Date.now(),
-        date: stamp.dateStr,
-        time: stamp.timeStr,
-        feedId: feed.id,
-        feedName: feed.name,
-        qtyKg: qty,
-        destination,
-        notes,
-        totalValue
-      });
-
-      if (isSale && document.getElementById('stockout-record-income').checked && totalValue > 0) {
-        appState.transactions.unshift({
-          id: 'tx_' + Date.now(),
-          date: stamp.dateStr,
-          type: 'Pemasukan',
-          category: 'Lain-lain',
-          description: `Penjualan bahan ${feed.name} (${formatNumber(qty, 1)} kg) - ${notes}`,
-          amount: totalValue
-        });
-      }
-
-      saveState(`Bahan keluar ${feed.name} (-${qty} kg)`);
-      closeStockOutModal();
-      renderAll();
-      showToast(`Pengeluaran bahan ${feed.name} (${formatNumber(qty, 1)} kg) tercatat.`, 'success');
-    }
-
+    
     function deleteStockOutAndRestore(stockOutId) {
       const so = appState.stockOuts.find(x => x.id === stockOutId);
       if (!so) return;
