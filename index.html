@@ -4358,7 +4358,7 @@
           <select class="formula-feed-sel w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white font-semibold" onchange="updateFormulaSummaryBar()">${opts}</select>
         </div>
         <div class="w-24 relative">
-          <input type="number" class="formula-pct-input w-full pl-2.5 pr-6 py-2 rounded-xl border border-slate-300 text-xs font-extrabold text-right" min="1" max="100" step="1" value="${pct}" oninput="updateFormulaSummaryBar()" />
+          <input type="number" class="formula-pct-input w-full pl-2.5 pr-6 py-2 rounded-xl border border-slate-300 text-xs font-extrabold text-right" min="0" max="100" step="any" value="${pct}" oninput="updateFormulaSummaryBar()" />
           <span class="absolute right-2.5 top-2 text-xs font-bold text-slate-400">%</span>
         </div>
         <button type="button" onclick="removeFormulaRow(this)" class="p-2 rounded-xl text-rose-600 hover:bg-rose-50 shrink-0">
