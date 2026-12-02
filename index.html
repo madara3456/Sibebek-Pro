@@ -667,7 +667,7 @@
 
 .brand-entrance {
   opacity: 0;
-  animation: brandTextReveal 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+  animation: brandTextReveal 1.1s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both;
 }
 @keyframes brandTextReveal {
   0% {
@@ -703,7 +703,7 @@
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: textShimmer 2.4s ease-in-out 0.7s 1 forwards;
+  animation: textShimmer 2.4s ease-in-out 1.5s 1 forwards;
 }
 @keyframes textShimmer {
   0% {
@@ -6560,12 +6560,12 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-      setTimeout(hideAppLoader, 2600);
+      setTimeout(hideAppLoader, 3500);
     });
 
     // Pengaman tambahan jika DOMContentLoaded sudah terlewat di WebView/APK
     if (document.readyState === 'interactive' || document.readyState === 'complete') {
-      setTimeout(hideAppLoader, 2600);
+      setTimeout(hideAppLoader, 3500);
     }
   })();
    </script>
