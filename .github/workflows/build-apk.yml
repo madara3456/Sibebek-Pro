@@ -84,19 +84,18 @@ jobs:
               })).then(() => console.log('Ikon berhasil dibuat'));
             "
             rm -rf android/app/src/main/res/mipmap-anydpi-v26
-          fi
-          STYLES="android/app/src/main/res/values/styles.xml"
-          sed -i 's|</style>|<item name="android:windowFullscreen">true</item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item></style>|g' "$STYLES" 
-          cat << 'EOF' > android/app/src/main/java/com/mfann/sibebekpro/MainActivity.java
+                    fi
+                    STYLES="android/app/src/main/res/values/styles.xml"
+                    sed -i 's|</style>|<item name="android:windowFullscreen">true</item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item></style>|g' "$STYLES" 
+                    cat << 'EOF' > android/app/src/main/java/com/mfann/sibebekpro/MainActivity.java
                     package com.mfann.sibebekpro;
+             import android.os.Build;
+             import android.os.Bundle;
+             import android.view.View;
+             import android.view.WindowManager;
+             import com.getcapacitor.BridgeActivity;
 
-          import android.os.Build;
-          import android.os.Bundle;
-          import android.view.View;
-          import android.view.WindowManager;
-          import com.getcapacitor.BridgeActivity;
-
-          public class MainActivity extends BridgeActivity {
+             public class MainActivity extends BridgeActivity {
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
