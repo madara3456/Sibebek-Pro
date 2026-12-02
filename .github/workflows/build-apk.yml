@@ -57,7 +57,7 @@ jobs:
             }
           }
           EOF
-       - name: Tambah Izin Penyimpanan & Ikon SiBebek Pro ke APK
+        - name: Tambah Izin Penyimpanan & Ikon SiBebek Pro ke APK
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's|<application|<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />\n    <application|' "$MANIFEST"
@@ -114,7 +114,7 @@ jobs:
               }
           }
           EOF
-         npx cap sync android
+          npx cap sync android
 
       - name: Rakitan File Installer APK
         run: |
