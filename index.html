@@ -717,88 +717,268 @@
   border-radius: 9999px;
   opacity: 0;
   animation: loaderBadgeFade 0.7s ease 0.8s forwards;
+/* ================= LOADING SCREEN ================= */
+#app-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: radial-gradient(circle at 50% 45%, #064e3b 0%, #0f172a 60%, #020617 100%);
+  color: #f8fafc;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
 }
 
-@keyframes loaderRadar {
-  0% { transform: scale(0.88); opacity: 0.75; }
-  100% { transform: scale(1.38); opacity: 0; }
+#app-loader.loader-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
 }
 
-@keyframes loaderIconEntrance {
-  0% { opacity: 0; transform: scale(0.75); }
-  100% { opacity: 1; transform: scale(1); }
+.emblem-ring {
+  animation: spinSlow 2.4s linear infinite;
+  transform-origin: center;
+}
+@keyframes spinSlow {
+  to { transform: rotate(360deg); }
 }
 
-@keyframes loaderOrbitSpin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+.emblem-core {
+  animation: iconEntrance 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards,
+             coreFloat 2.6s ease-in-out 0.7s infinite;
+  transform-origin: center;
+}
+@keyframes iconEntrance {
+  0% { opacity: 0; transform: scale(0.75) translateY(8px); }
+  70% { opacity: 1; transform: scale(1.04) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes coreFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.02); }
 }
 
-@keyframes loaderDrawFeather {
-  to { stroke-dashoffset: 0; }
+.brand-entrance {
+  opacity: 0;
+  animation: brandTextReveal 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
 }
-
-@keyframes loaderTextReveal {
+@keyframes brandTextReveal {
   0% {
     opacity: 0;
-    transform: translateY(10px) scale(0.95);
+    transform: translateY(14px) scale(0.88);
+    letter-spacing: 0.18em;
     filter: blur(6px);
-    letter-spacing: 0.22em;
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.02);
+    letter-spacing: -0.01em;
+    filter: blur(0);
   }
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
+    letter-spacing: -0.025em;
     filter: blur(0);
-    letter-spacing: 0.03em;
   }
 }
 
-@keyframes loaderTextShimmer {
-  0% { background-position: 120% 0; }
-  100% { background-position: -120% 0; }
+.brand-shimmer {
+  background: linear-gradient(
+    110deg,
+    #ffffff 30%,
+    #fef08a 45%,
+    #fbbf24 50%,
+    #fef08a 55%,
+    #ffffff 70%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: textShimmer 2.4s ease-in-out 0.7s 1 forwards;
+}
+@keyframes textShimmer {
+  0% {
+    background-position: 150% center;
+    filter: drop-shadow(0 0 0px rgba(251, 191, 36, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.35));
+  }
+  100% {
+    background-position: -150% center;
+    filter: drop-shadow(0 0 0px rgba(251, 191, 36, 0));
+  }
 }
 
-@keyframes loaderBadgeFade {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+.radar-pulse {
+  animation: radarExpand 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  transform-origin: center;
+}
+.radar-pulse-2 {
+  animation: radarExpand 2s cubic-bezier(0.16, 1, 0.3, 1) 1s infinite;
+  transform-origin: center;
+}
+@keyframes radarExpand {
+  0% { transform: scale(0.9); opacity: 0.65; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+
+.gold-core-pulse {
+  animation: goldPulse 2.2s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes goldPulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.04); filter: brightness(1.08); }
+}
+
+.inner-orbit {
+  animation: orbitSpin 6s linear infinite reverse;
+  transform-origin: center;
+}
+@keyframes orbitSpin {
+  to { transform: rotate(360deg); }
+}
+
+.feather-group {
+  animation: featherComplete 0.5s cubic-bezier(0.22, 1, 0.36, 1) 2.2s forwards,
+             featherSway 2.4s ease-in-out 2.7s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes featherComplete {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); filter: drop-shadow(0 0 4px rgba(6, 51, 38, 0.45)); }
+  100% { transform: scale(1); filter: none; }
+}
+@keyframes featherSway {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.05) rotate(-3deg); }
+}
+.feather-stroke {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: drawFeather 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.feather-stroke-1 {
+  animation-delay: 0.25s;
+  animation-duration: 0.7s;
+}
+.feather-stroke-2 {
+  animation-delay: 0.85s;
+  animation-duration: 0.9s;
+}
+.feather-stroke-3 {
+  animation-delay: 1.65s;
+  animation-duration: 0.55s;
+}
+@keyframes drawFeather {
+  to { stroke-dashoffset: 0; }
+}
+
+.icon-sheen {
+  animation: sheenSweep 2.2s ease-in-out infinite;
+}
+@keyframes sheenSweep {
+  0% { transform: translateX(-90px) skewX(-20deg); opacity: 0; }
+  30% { opacity: 0.35; }
+  60%, 100% { transform: translateX(110px) skewX(-20deg); opacity: 0; }
+}
+
+.loading-dots::after {
+  content: '';
+  animation: dots 1.4s steps(4, end) infinite;
+}
+@keyframes dots {
+  0% { content: ''; }
+  25% { content: '.'; }
+  50% { content: '..'; }
+  75% { content: '...'; }
+  100% { content: ''; }
+}
+
+.progress-track {
+  width: 200px;
+  height: 4px;
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 18px;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #10b981, #fbbf24);
+  border-radius: 4px;
+  transition: width 2.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#app-loader.animate-bar .progress-fill {
+  width: 100%;
 }
   </style>
 </head>
  <body class="min-h-screen flex flex-col lg:flex-row">
    
 <!-- ==================== LOADING SCREEN SIBEBEK PRO ==================== -->
-<div id="app-loader" style="position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-<div class="loader-emblem-wrap">
-  <div class="loader-radar"></div>
-  <div class="loader-radar loader-radar-2"></div>
-  <svg class="loader-svg" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="sbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#34d399" />
-        <stop offset="100%" stop-color="#fbbf24" />
-      </linearGradient>
-    </defs>
-    <!-- Kotak luar membulat -->
-    <rect x="8" y="8" width="104" height="104" rx="26" fill="#022c22" fill-opacity="0.7" stroke="url(#sbGrad)" stroke-width="2" />
-    <!-- Lingkaran emas penuh -->
-    <circle cx="60" cy="60" r="36" fill="#fbbf24" />
-    <!-- Garis bulu gelap di tengah -->
-    <path
-      class="loader-feather-stroke"
-      d="M45 75 L75 45 M52 68 C52 54, 64 44, 76 44 C76 56, 66 68, 52 68 Z"
-      stroke="#022c22"
-      stroke-width="4"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-  </svg>
-</div>
+<div id="app-loader">
+  <!-- Emblem Ikon SiBebek Pro -->
+  <div class="relative flex items-center justify-center mb-6">
+    <svg width="164" height="164" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo SiBebek Pro">
+      <!-- Gelombang Radar Memancar (2 lapis beriringan) -->
+      <rect class="radar-pulse" x="14" y="14" width="68" height="68" rx="18" stroke="#10b981" stroke-width="1.5" />
+      <rect class="radar-pulse-2" x="14" y="14" width="68" height="68" rx="18" stroke="#fbbf24" stroke-width="1.2" />
 
-  <div class="loader-brand-wrap">
-    <h1 class="loader-brand-title">SiBebek Pro</h1>
-    <span class="loader-version-badge">v5.4</span>
+      <!-- Inti Emblem: Sama seperti Ikon APK SiBebek Pro -->
+      <g class="emblem-core">
+        <!-- Kotak Membulat Hijau Tua -->
+        <rect x="14" y="14" width="68" height="68" rx="18" fill="#063326" stroke="rgba(251, 191, 36, 0.25)" stroke-width="1.5" />
+        <!-- Cincin Orbit Putus-Putus -->
+        <circle class="inner-orbit" cx="48" cy="48" r="26" stroke="rgba(251, 191, 36, 0.35)" stroke-width="1.2" stroke-dasharray="4 4" />
+        <!-- Lingkaran Kuning Emas dengan Denyut Cahaya -->
+        <circle class="gold-core-pulse" cx="48" cy="48" r="22" fill="#fbbf24" />
+        <!-- Ikon Bulu Tegas (Hijau Tua) dengan Animasi Garis & Ayunan -->
+        <g transform="translate(27, 27) scale(1.75)">
+          <g class="feather-group" stroke="#063326" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <line class="feather-stroke feather-stroke-1" pathLength="100" x1="16" y1="8" x2="2" y2="22" />
+            <path class="feather-stroke feather-stroke-2" pathLength="100" d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
+            <line class="feather-stroke feather-stroke-3" pathLength="100" x1="17.5" y1="15" x2="9" y2="15" />
+          </g>
+        </g>
+        <!-- Lapisan Kilau Cahaya -->
+        <g clip-path="url(#iconClip)">
+          <rect class="icon-sheen" x="0" y="14" width="26" height="68" fill="url(#sheenGrad)" />
+        </g>
+      </g>
+
+      <defs>
+        <clipPath id="iconClip">
+          <rect x="14" y="14" width="68" height="68" rx="18" />
+        </clipPath>
+        <linearGradient id="sheenGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="50%" stop-color="#ffffff" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="gradRing" x1="48" y1="4" x2="92" y2="48" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#10b981" />
+          <stop offset="1" stop-color="#fbbf24" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <!-- Judul & Subjudul -->
+  <div id="loader-brand" class="brand-entrance flex items-center gap-2.5">
+    <span class="text-2xl font-extrabold tracking-tight brand-shimmer">SiBebek Pro</span>
+    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-400 text-slate-950 tracking-wider">v5.4</span>
   </div>
 </div>
+
   
   <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
