@@ -57,7 +57,6 @@ jobs:
             }
           }
           EOF
-
       - name: Tambah Izin Penyimpanan & Ikon SiBebek Pro ke APK
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
