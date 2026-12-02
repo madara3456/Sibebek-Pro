@@ -88,8 +88,8 @@ jobs:
           fi
           STYLES="android/app/src/main/res/values/styles.xml"
           sed -i 's|</style>|<item name="android:windowFullscreen">true</item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item></style>|g' "$STYLES" 
-                    cat << 'EOF' > android/app/src/main/java/com/mfann/sibebekpro/MainActivity.java
-          package com.mfann.sibebekpro;
+          cat << 'EOF' > android/app/src/main/java/com/mfann/sibebekpro/MainActivity.java
+                    package com.mfann.sibebekpro;
 
           import android.os.Build;
           import android.os.Bundle;
