@@ -1,0 +1,594 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="application-name" content="SiBebek Pro" />
+  <meta name="theme-color" content="#022c22" />
+  <link id="dynamic-pwa-manifest" rel="manifest" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" />
+  <title>SiBebek Pro — Manajemen Peternakan Bebek &amp; Entok Terpadu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Firebase App & Realtime Database Compat SDK untuk sinkronisasi online & siap APK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --app-scale: 1;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-muted: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --emerald-soft: #ecfdf5;
+      --emerald-soft-border: #a7f3d0;
+      --emerald-soft-text: #065f46;
+      --amber-soft: #fffbeb;
+      --amber-soft-border: #fde68a;
+      --amber-soft-text: #92400e;
+      --rose-soft: #fff1f2;
+      --rose-soft-border: #fecdd3;
+      --rose-soft-text: #9f1239;
+      --chrome-bg: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
+      --chrome-border: #047857;
+      --chrome-title: #ffffff;
+      --chrome-subtitle: #a7f3d0;
+      --chrome-author: #fcd34d;
+      --chrome-nav-text: #ecfdf5;
+      --chrome-nav-hover: rgba(255, 255, 255, 0.12);
+      --chrome-nav-active-bg: #fbbf24;
+      --chrome-nav-active-text: #022c22;
+      --chrome-nav-active-border: #f59e0b;
+    }
+
+    html.sb-dark {
+      --bg-page: #090d16;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-muted: #334155;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #1f2937;
+      --border-strong: #374151;
+      --emerald-soft: rgba(6, 78, 59, 0.42);
+      --emerald-soft-border: rgba(16, 185, 129, 0.35);
+      --emerald-soft-text: #6ee7b7;
+      --amber-soft: rgba(120, 53, 15, 0.42);
+      --amber-soft-border: rgba(245, 158, 11, 0.35);
+      --amber-soft-text: #fcd34d;
+      --rose-soft: rgba(136, 19, 55, 0.42);
+      --rose-soft-border: rgba(244, 63, 94, 0.35);
+      --rose-soft-text: #fda4af;
+      --chrome-bg: linear-gradient(135deg, #052e25 0%, #0a1f1c 100%);
+      --chrome-border: #134e4a;
+      --chrome-title: #f8fafc;
+      --chrome-subtitle: #6ee7b7;
+      --chrome-author: #fbbf24;
+      --chrome-nav-text: #d1fae5;
+      --chrome-nav-hover: rgba(16, 185, 129, 0.16);
+      --chrome-nav-active-bg: #10b981;
+      --chrome-nav-active-text: #022c22;
+      --chrome-nav-active-border: #34d399;
+    }
+
+    /* ==================== ADAPTIVE HEADER & SIDEBAR CHROME ==================== */
+    .sb-app-chrome {
+      background: var(--chrome-bg);
+      border-color: var(--chrome-border);
+      color: var(--chrome-title);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .sb-chrome-divider {
+      border-color: var(--chrome-border) !important;
+    }
+    .sb-chrome-title {
+      color: var(--chrome-title);
+    }
+    .sb-chrome-subtitle {
+      color: var(--chrome-subtitle);
+    }
+    .sb-chrome-author {
+      color: var(--chrome-author);
+    }
+    .sb-sidebar-nav-idle {
+      color: var(--chrome-nav-text);
+      background-color: transparent;
+    }
+    .sb-sidebar-nav-idle:hover {
+      background-color: var(--chrome-nav-hover);
+      color: #ffffff;
+    }
+    .sb-sidebar-nav-active {
+      background-color: var(--chrome-nav-active-bg);
+      color: var(--chrome-nav-active-text);
+      border: 1px solid var(--chrome-nav-active-border);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: calc(16px * var(--app-scale));
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Penyesuaian Safe-Area Android/iOS Notch & Gesture Bar untuk WebView APK */
+    header.lg\:hidden {
+      padding-top: calc(0.75rem + var(--safe-top));
+    }
+
+    nav.lg\:hidden {
+      padding-bottom: calc(0.375rem + var(--safe-bottom));
+    }
+
+    @media (max-width: 1023px) {
+      main {
+        padding-bottom: calc(6rem + var(--safe-bottom)) !important;
+      }
+    }
+
+    /* ==================== ULTRA-COMPACT LEFT-RAIL LANDSCAPE MENU ==================== */
+    @media (orientation: landscape) and (max-width: 1023px) {
+      header.sb-mobile-header {
+        margin-left: calc(3.35rem + var(--safe-left)) !important;
+        margin-right: 0 !important;
+        padding-top: calc(0.3rem + var(--safe-top)) !important;
+        padding-bottom: 0.3rem !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+      }
+      header.sb-mobile-header .sb-mobile-logo {
+        width: 2.15rem !important;
+        height: 2.15rem !important;
+      }
+      header.sb-mobile-header .sb-mobile-logo svg {
+        width: 100% !important;
+        height: 100% !important;
+      }
+      header.sb-mobile-header .sb-chrome-title {
+        font-size: 0.8125rem !important;
+        line-height: 1.2 !important;
+      }
+      header.sb-mobile-header .sb-chrome-author {
+        display: none !important;
+      }
+
+      nav.sb-mobile-bottom-nav {
+        top: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: auto !important;
+        width: calc(3.35rem + var(--safe-left)) !important;
+        padding: calc(0.3rem + var(--safe-top)) 0.2rem calc(0.3rem + var(--safe-bottom)) calc(0.2rem + var(--safe-left)) !important;
+        border-top: 0 !important;
+        border-left: 0 !important;
+        border-right: 1px solid var(--border-color) !important;
+        box-shadow: 4px 0 16px rgba(15, 23, 42, 0.08) !important;
+      }
+      nav.sb-mobile-bottom-nav > div {
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-evenly !important;
+        align-items: stretch !important;
+        height: 100% !important;
+        max-width: none !important;
+        gap: 0.12rem !important;
+      }
+      nav.sb-mobile-bottom-nav .mobile-nav-btn {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.1rem !important;
+        padding: 0.22rem 0.1rem !important;
+        border-radius: 0.5rem !important;
+        font-size: 0.5rem !important;
+        line-height: 1.05 !important;
+        text-align: center !important;
+      }
+      nav.sb-mobile-bottom-nav .mobile-nav-btn svg {
+        width: 0.9rem !important;
+        height: 0.9rem !important;
+        margin-bottom: 0 !important;
+        flex-shrink: 0;
+      }
+      main {
+        padding-top: 0.65rem !important;
+        padding-left: calc(3.85rem + var(--safe-left)) !important;
+        padding-right: calc(0.75rem + var(--safe-right)) !important;
+        padding-bottom: calc(1.25rem + var(--safe-bottom)) !important;
+      }
+    }
+
+    @media (orientation: landscape) and (min-width: 1024px) {
+      aside.sb-desktop-sidebar {
+        left: 0 !important;
+        right: auto !important;
+        width: calc(3.6rem + var(--safe-left)) !important;
+        padding-left: var(--safe-left);
+        padding-right: 0;
+        border-left: 0 !important;
+        border-right: 1px solid var(--chrome-border) !important;
+      }
+      .sb-main-wrapper {
+        padding-left: calc(3.6rem + var(--safe-left)) !important;
+        padding-right: 0 !important;
+      }
+      aside.sb-desktop-sidebar .sb-sidebar-brand {
+        padding: 0.5rem 0.25rem !important;
+        justify-content: center !important;
+      }
+      aside.sb-desktop-sidebar .sb-sidebar-brand-icon {
+        width: 2.4rem !important;
+        height: 2.4rem !important;
+      }
+      aside.sb-desktop-sidebar .sb-sidebar-brand-icon svg {
+        width: 100% !important;
+        height: 100% !important;
+      }
+      aside.sb-desktop-sidebar .sb-sidebar-brand-text {
+        display: none !important;
+      }
+      aside.sb-desktop-sidebar .sb-sidebar-nav {
+        padding: 0.35rem 0.2rem !important;
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 0.2rem !important;
+      }
+      aside.sb-desktop-sidebar .nav-btn {
+        position: relative !important;
+        padding: 0.32rem 0.12rem !important;
+        justify-content: center !important;
+        border-radius: 0.55rem !important;
+      }
+      aside.sb-desktop-sidebar .nav-btn > span:first-child {
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.12rem !important;
+        width: 100%;
+        text-align: center;
+      }
+      aside.sb-desktop-sidebar .nav-btn > span:first-child > span:last-child {
+        font-size: 0.5rem !important;
+        line-height: 1.05 !important;
+        font-weight: 700;
+        word-break: break-word;
+      }
+      aside.sb-desktop-sidebar .nav-btn svg {
+        width: 0.95rem !important;
+        height: 0.95rem !important;
+      }
+      aside.sb-desktop-sidebar #sidebar-update-dot {
+        position: absolute !important;
+        top: 0.15rem;
+        right: 0.15rem;
+        font-size: 0.45rem !important;
+        padding: 0.03rem 0.2rem !important;
+      }
+    }
+
+    /* ==================== CINEMATIC EXPO-SMOOTH ANIMATIONS (PAGES, WIDGETS, MENU & OPTIONS) ==================== */
+    @keyframes sbTabFadeSlideIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+      }
+      45% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes sbWidgetStaggerIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.986);
+      }
+      50% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes sbBackdropFadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes sbModalPopIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 16px, 0) scale(0.972);
+      }
+      55% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes sbDropdownIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, -6px, 0) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes sbToastSlideIn {
+      0% {
+        opacity: 0;
+        transform: translate3d(18px, -4px, 0) scale(0.965);
+      }
+      60% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .tab-panel.sb-tab-enter {
+      animation: sbTabFadeSlideIn 0.56s cubic-bezier(0.19, 1, 0.22, 1) both;
+      will-change: opacity, transform;
+      backface-visibility: hidden;
+    }
+
+    .sb-widget-reveal {
+      opacity: 0;
+      animation: sbWidgetStaggerIn 0.76s cubic-bezier(0.19, 1, 0.22, 1) both;
+      will-change: opacity, transform;
+      backface-visibility: hidden;
+    }
+
+    .nav-btn,
+    .mobile-nav-btn {
+      transition: background-color 0.38s cubic-bezier(0.19, 1, 0.22, 1),
+                  color 0.38s cubic-bezier(0.19, 1, 0.22, 1),
+                  border-color 0.38s cubic-bezier(0.19, 1, 0.22, 1),
+                  transform 0.32s cubic-bezier(0.19, 1, 0.22, 1),
+                  box-shadow 0.38s cubic-bezier(0.19, 1, 0.22, 1) !important;
+      backface-visibility: hidden;
+    }
+
+    .nav-btn svg,
+    .mobile-nav-btn svg {
+      transition: transform 0.42s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .nav-btn:hover,
+    .mobile-nav-btn:hover {
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .nav-btn:active,
+    .mobile-nav-btn:active {
+      transform: scale(0.95);
+    }
+
+    .sb-sidebar-nav-active svg,
+    .mobile-nav-btn.text-emerald-700 svg {
+      transform: scale(1.1);
+    }
+
+    button:not(.nav-btn):not(.mobile-nav-btn),
+    .sb-select-trigger,
+    tbody tr {
+      transition: background-color 0.3s cubic-bezier(0.19, 1, 0.22, 1),
+                  color 0.3s cubic-bezier(0.19, 1, 0.22, 1),
+                  border-color 0.3s cubic-bezier(0.19, 1, 0.22, 1),
+                  transform 0.28s cubic-bezier(0.19, 1, 0.22, 1),
+                  box-shadow 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    button:not(.nav-btn):not(.mobile-nav-btn):active {
+      transform: scale(0.975);
+    }
+
+    aside.sb-desktop-sidebar,
+    nav.sb-mobile-bottom-nav,
+    header.sb-mobile-header {
+      transition: width 0.42s cubic-bezier(0.19, 1, 0.22, 1),
+                  padding 0.42s cubic-bezier(0.19, 1, 0.22, 1),
+                  margin 0.42s cubic-bezier(0.19, 1, 0.22, 1),
+                  background-color 0.35s ease;
+    }
+
+    [id^="modal-"]:not(.hidden) {
+      animation: sbBackdropFadeIn 0.34s cubic-bezier(0.19, 1, 0.22, 1) both;
+    }
+
+    [id^="modal-"]:not(.hidden) > div {
+      animation: sbModalPopIn 0.46s cubic-bezier(0.19, 1, 0.22, 1) both;
+      backface-visibility: hidden;
+    }
+
+    .sb-select-portal-menu {
+      animation: sbDropdownIn 0.3s cubic-bezier(0.19, 1, 0.22, 1) both;
+      transform-origin: top center;
+    }
+
+    .sb-select-portal-menu .sb-select-option {
+      animation: sbWidgetStaggerIn 0.38s cubic-bezier(0.19, 1, 0.22, 1) both;
+    }
+
+    #toast-container > div {
+      animation: sbToastSlideIn 0.44s cubic-bezier(0.19, 1, 0.22, 1) both;
+    }
+
+    /* ==================== HEADER ANIMATED FEATHER ICON (MATCHING LOADING SCREEN) ==================== */
+    .sb-header-feather-badge {
+      position: relative;
+      overflow: hidden;
+      animation: goldPulse 2.4s ease-in-out infinite;
+    }
+
+    .sb-header-feather-badge::after {
+      content: '';
+      position: absolute;
+      top: -20%;
+      left: -60%;
+      width: 45%;
+      height: 140%;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.42) 50%, rgba(255,255,255,0) 100%);
+      transform: skewX(-20deg);
+      animation: sbHeaderSheen 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sbHeaderSheen {
+      0%, 20% { left: -75%; opacity: 0; }
+      45% { opacity: 0.55; }
+      70%, 100% { left: 135%; opacity: 0; }
+    }
+
+    .sb-header-feather-svg .feather-group {
+      animation: featherComplete 0.6s cubic-bezier(0.22, 1, 0.36, 1) 2.7s forwards,
+                 featherSway 2.6s ease-in-out 3.1s infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .sb-header-feather-svg .feather-stroke {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: drawFeather 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .sb-header-feather-svg .feather-stroke-1 { animation-delay: 2.65s; animation-duration: 0.55s; }
+    .sb-header-feather-svg .feather-stroke-2 { animation-delay: 3.05s; animation-duration: 0.75s; }
+    .sb-header-feather-svg .feather-stroke-3 { animation-delay: 3.6s; animation-duration: 0.45s; }
+
+    @keyframes sbThemeIconPop {
+      0% {
+        opacity: 0.35;
+        transform: scale(0.6) rotate(-40deg);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+    }
+    .sb-theme-icon-pop {
+      animation: sbThemeIconPop 0.38s cubic-bezier(0.19, 1, 0.22, 1) both;
+    }
+
+    /* ==================== HEADER EMBLEM SYNCED WITH THEME BUTTON COLOR ==================== */
+    .sb-header-emblem-svg .sb-emblem-bg {
+      fill: #fbbf24;
+      transition: fill 0.25s ease;
+    }
+    .sb-header-emblem-svg .sb-emblem-radar {
+      stroke: #fbbf24;
+      transition: stroke 0.25s ease;
+    }
+    .sb-header-emblem-svg .sb-emblem-ink {
+      stroke: #022c22;
+    }
+    html.sb-dark .sb-header-emblem-svg .sb-emblem-bg {
+      fill: #d97706 !important;
+    }
+    html.sb-dark .sb-header-emblem-svg .sb-emblem-radar {
+      stroke: #d97706 !important;
+    }
+
+    /* ==================== CONTINUOUS FEATHER LINE ANIMATION ON HEADER EMBLEM ==================== */
+    @keyframes sbFeatherStrokeLoop {
+      0% {
+        stroke-dashoffset: 100;
+        opacity: 0.35;
+      }
+      18% {
+        opacity: 1;
+      }
+      45%, 78% {
+        stroke-dashoffset: 0;
+        opacity: 1;
+      }
+      94%, 100% {
+        stroke-dashoffset: -100;
+        opacity: 0.35;
+      }
+    }
+
+    .sb-header-emblem-svg .feather-group {
+      animation: featherSway 2.8s ease-in-out infinite !important;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .sb-header-emblem-svg .feather-stroke {
+      stroke-dasharray: 100 !important;
+      stroke-dashoffset: 100;
+      animation: sbFeatherStrokeLoop 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite !important;
+    }
+    .sb-header-emblem-svg .feather-stroke-1 { animation-delay: 0s !important; }
+    .sb-header-emblem-svg .feather-stroke-2 { animation-delay: 0.22s !important; }
+    .sb-header-emblem-svg .feather-stroke-3 { animation-delay: 0.45s !important; }
+
+    /* ==================== DARK MODE ADAPTIVE OVERRIDES (MENDUKUNG SAKELAR MANUAL & APK) ==================== */
+    html.sb-dark .bg-slate-50 { background-color: #0d1320 !important; }
+    html.sb-dark .bg-slate-100 { background-color: #1e293b !important; }
+    html.sb-dark .bg-slate-200 { background-color: #334155 !important; }
+    html.sb-dark .bg-white { background-color: #111827 !important; }
+    html.sb-dark .bg-white\/95 { background-color: rgba(17, 24, 39, 0.96) !important; }
+    html.sb-dark .bg-slate-50\/60, html.sb-dark .bg-slate-50\/70, html.sb-dark .bg-slate-50\/80 { background-color: rgba(30, 41, 59, 0.72) !important; }
+
+    html.sb-dark .text-slate-900 { color: #f8fafc !important; }
+    html.sb-dark .text-slate-800 { color: #f1f5f9 !important; }
+    html.sb-dark .text-slate-700 { color: #cbd5e1 !important; }
+    html.sb-dark .text-slate-600 { color: #94a3b8 !important; }
+    html.sb-dark .text-slate-500 { color: #94a3b8 !important; }
+    html.sb-dark .text-slate-400 { color: #64748b !important; }
+
+    html.sb-dark .border-slate-100 { border-color: #1f2937 !important; }
+    html.sb-dark .border-slate-200, html.sb-dark .border-slate-200\/80 { border-color: #1f2937 !important; }
+    html.sb-dark .border-slate-300 { border-color: #374151 !important; }
+    html.sb-dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1f2937 !important; }
+
+    html.sb-dark .hover\:bg-slate-50:hover { background-color: #1e293b !important; }
+    html.sb-dark .hover\:bg-sl
